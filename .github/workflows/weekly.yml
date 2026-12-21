@@ -1,0 +1,42 @@
+name: Weekly upstream check
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - name: Current upstream release against the version matrix
+        id: check
+        run: |
+          set +e
+          out=$(php bin/check-upstream 'packagist:symfony/http-kernel' 2>&1); code=$?
+          echo "$out"
+          { echo 'result<<EOF'; echo "$out"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          [ "$code" = 0 ] || [ "$code" = 3 ]
+      - name: Open an issue for a new upstream major
+        if: steps.check.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream: $(echo '${{ steps.check.outputs.result }}' | head -1 | cut -c1-80)"
+          if [ -z "$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$title" --body "The weekly upstream check found a release the version matrix does not cover. Run the Multi-Kernel conformance suite against it (exponential:kernel:conformance), then add the version to profile.yaml."
+          fi
+      - name: Conformance against a live upstream
+        run: echo "Runs with the Multi-Kernel bundle (exponential:kernel:conformance <instance> --profile-file=profile.yaml --report=...) once the CI can install the private bundle."

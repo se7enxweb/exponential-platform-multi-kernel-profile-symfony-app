@@ -1,0 +1,53 @@
+{
+    "name": "se7enxweb/exponential-platform-multi-kernel-profile-symfony-app",
+    "description": "Versioned Symfony app profile for the Exponential Platform Multi-Kernel bundle: supported Symfony 6.4, 7 and 8 applications, in-process and proxy transport, conformance probes and latency budgets, checked weekly against new upstream releases. Keeps Symfony apps inside Exponential Platform verified.",
+    "type": "exponential-mkb-profile",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-symfony-app",
+    "support": {
+        "issues": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-symfony-app/issues",
+        "source": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-symfony-app/tree/1.x",
+        "docs": "https://github.com/se7enxweb/exponential-platform-multi-kernel-profile-symfony-app/blob/1.x/README.md"
+    },
+    "authors": [
+        {
+            "name": "7x",
+            "email": "info@se7enx.com",
+            "homepage": "https://se7enx.com"
+        }
+    ],
+    "keywords": [
+        "cms",
+        "composer",
+        "conformance",
+        "exponential",
+        "exponential-platform",
+        "multi-kernel",
+        "php",
+        "profile",
+        "symfony",
+        "symfony-app"
+    ],
+    "require": {
+        "php": ">=7.4"
+    },
+    "require-dev": {
+        "justinrainbow/json-schema": "^6.0",
+        "symfony/yaml": "^5.4 || ^6.4 || ^7.0 || ^8.0"
+    },
+    "extra": {
+        "exponential-mkb": {
+            "profile": "profile.yaml"
+        },
+        "branch-alias": {
+            "dev-1.x": "1.0.x-dev"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": false
+    },
+    "scripts": {
+        "test": "php bin/validate-profile"
+    }
+}

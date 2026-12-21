@@ -1,0 +1,63 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Weekly upstream check: reads the current upstream release and tells whether the profile's version
+ * matrix covers its major. Exit 0 covered, 3 a new major is not in the matrix (the weekly workflow
+ * opens an issue), 1 the release could not be read.
+ *   bin/check-upstream <wordpress|packagist:<vendor/package>|github:<owner/repo>>.
+ */
+
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$source = $argv[1] ?? '';
+$profile = Symfony\Component\Yaml\Yaml::parseFile(dirname(__DIR__) . '/profile.yaml');
+$context = stream_context_create(['http' => ['timeout' => 30, 'user_agent' => 'exponential-mkb-profile-check']]);
+$get = static function (string $url) use ($context) {
+    $json = @file_get_contents($url, false, $context);
+
+    return false === $json ? null : json_decode($json, true);
+};
+
+$latest = null;
+if ('wordpress' === $source) {
+    $data = $get('https://api.wordpress.org/core/version-check/1.7/');
+    $latest = $data['offers'][0]['current'] ?? null;
+} elseif (0 === strpos($source, 'packagist:')) {
+    $package = substr($source, 10);
+    $data = $get('https://repo.packagist.org/p2/' . $package . '.json');
+    foreach ($data['packages'][$package] ?? [] as $release) {
+        if (preg_match('/^v?\d+\.\d+\.\d+$/', $release['version'])) {
+            $latest = ltrim($release['version'], 'v');
+            break;
+        }
+    }
+} elseif (0 === strpos($source, 'github:')) {
+    $data = $get('https://api.github.com/repos/' . substr($source, 7) . '/releases?per_page=20');
+    foreach ((array) $data as $release) {
+        if (empty($release['prerelease']) && empty($release['draft']) && preg_match('/^v?\d+\.\d+\.\d+$/', $release['tag_name'] ?? '')) {
+            $latest = ltrim($release['tag_name'], 'v');
+            break;
+        }
+    }
+} else {
+    echo "No upstream to check for this profile.\n";
+    exit(0);
+}
+
+if (null === $latest) {
+    fwrite(STDERR, "FAIL could not read the current upstream release from $source\n");
+    exit(1);
+}
+$major = explode('.', $latest)[0];
+$minor = implode('.', array_slice(explode('.', $latest), 0, 2));
+$versions = $profile['versions'] ?? [];
+$state = $versions[$minor] ?? $versions[$major] ?? $versions['*'] ?? null;
+if (null === $state) {
+    printf("NEW upstream %s %s: major %s is not in the version matrix. Add it after the conformance run passes.\n", $profile['name'], $latest, $major);
+    exit(3);
+}
+printf("PASS upstream %s %s is covered (%s)\n", $profile['name'], $latest, $state);
+exit(0);

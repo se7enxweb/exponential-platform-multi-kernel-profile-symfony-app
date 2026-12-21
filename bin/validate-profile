@@ -1,0 +1,25 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Validates profile.yaml against profile.schema.json (schema 1, the same rules the Multi-Kernel
+ * bundle applies when it loads the profile). Prints PASS or FAIL with the reasons.
+ */
+
+declare(strict_types=1);
+
+require __DIR__ . '/../vendor/autoload.php';
+
+$dir = dirname(__DIR__);
+$data = json_decode((string) json_encode(Symfony\Component\Yaml\Yaml::parseFile($dir . '/profile.yaml')));
+$schema = json_decode((string) file_get_contents($dir . '/profile.schema.json'));
+$validator = new JsonSchema\Validator();
+$validator->validate($data, $schema);
+if ($validator->isValid()) {
+    echo "PASS profile.yaml is valid (schema 1)\n";
+    exit(0);
+}
+foreach ($validator->getErrors() as $error) {
+    printf("FAIL %s: %s\n", '' !== $error['property'] ? $error['property'] : '(root)', $error['message']);
+}
+exit(1);

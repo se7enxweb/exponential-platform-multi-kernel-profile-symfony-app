@@ -1,0 +1,7 @@
+# Static analysis of the profile's scripts: level 8.
+parameters:
+    level: 8
+    paths:
+        - bin/validate-profile
+        - bin/check-upstream
+    tmpDir: var/phpstan

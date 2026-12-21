@@ -1,0 +1,31 @@
+# Exponential Platform Multi-Kernel Bridge profile: Symfony applications 6.4, 7 and 8. Schema: profile.schema.json (schema 1).
+schema: 1
+name: symfony-app
+kernel: symfony-app
+description: Symfony applications 6.4, 7 and 8
+upstream:
+  package: symfony/http-kernel
+  releases: https://repo.packagist.org/p2/symfony/http-kernel.json
+versions:
+  '8': supported
+  '7': supported
+  '6.4': supported
+transport:
+  type: fastcgi
+  script: public/index.php
+  php: '8.1'
+identity: assertion
+companion: src/EventSubscriber/VerifyExponentialIdentity.php (in the Symfony app bridge)
+cookies: path
+cache_tag_header: auto
+conformance:
+  probes:
+  - name: front page
+    path: /
+    expect:
+      status:
+      - 200
+      - 301
+      - 302
+  missing_path: /__mkb_conformance_missing__
+  p95_ms: 500

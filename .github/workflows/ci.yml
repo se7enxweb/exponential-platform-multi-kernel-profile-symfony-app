@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: ['1.x']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2, php-cs-fixer:3
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - name: Profile schema
+        run: php bin/validate-profile
+      - name: PHPStan (phpstan.neon.dist)
+        run: |
+          composer require --dev phpstan/phpstan:^2.1 --no-interaction --no-progress --quiet
+          vendor/bin/phpstan analyse --no-progress
+      - name: Coding standard (.php-cs-fixer.dist.php)
+        run: php-cs-fixer fix --dry-run --diff
