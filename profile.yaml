@@ -20,12 +20,10 @@ cookies: path
 cache_tag_header: auto
 conformance:
   probes:
-  - name: front page
-    path: /
+  - name: health route
+    path: /up
     expect:
       status:
       - 200
-      - 301
-      - 302
   missing_path: /__mkb_conformance_missing__
   p95_ms: 500
