@@ -14,7 +14,8 @@ Platform Multi-Kernel Bridge (MKB, decision 54):
   the public path, no internal redirects, a missing page stays a 404) and a p95 budget;
 - `last_conformance`: the result of the latest weekly run, read by `kernel:doctor`.
 
-> **Status:** on Packagist as the development version `1.x-dev`; tagged releases follow. Branch `1.x`: profile
+> **Status:** released as `1.0.0.0` (2026-12-21; later fixes count the last position, `1.0.0.1`); the
+> branch head is on Packagist as `1.x-dev`. Branch `1.x`: profile
 > schema 1. Profiles describe the upstream, so one branch serves every platform line.
 
 The package type is `exponential-mkb-profile`; the bundle finds installed profiles through
@@ -23,10 +24,10 @@ Composer's installed.json. Nothing here depends on the upstream itself.
 ## Install
 
 ```bash
-composer require se7enxweb/exponential-platform-multi-kernel-profile-symfony-app:^1.0
+composer require se7enxweb/exponential-platform-multi-kernel-profile-symfony-app:~1.0.0.0
 ```
 
-Usually not needed by hand: the `symfony-app` bridge requires it, so requiring the bridge installs it. It is on Packagist as `1.x-dev`.
+Usually not needed by hand: the `symfony-app` bridge requires it, so requiring the bridge installs it. It is on Packagist as `1.0.0.0`.
 
 ## Upgrade notes
 

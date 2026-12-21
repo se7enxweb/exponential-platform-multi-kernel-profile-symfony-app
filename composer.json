@@ -38,9 +38,6 @@
     "extra": {
         "exponential-mkb": {
             "profile": "profile.yaml"
-        },
-        "branch-alias": {
-            "dev-1.x": "1.0.x-dev"
         }
     },
     "config": {

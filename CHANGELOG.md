@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (1.x)
+## 1.0.0.0 (2026-12-21)
 
 Profile schema 1.
 
